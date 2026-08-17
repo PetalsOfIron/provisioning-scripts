@@ -1,0 +1,35 @@
+---
+- name: Provision Arch server
+  hosts: localhost
+  connection: local
+  become: false
+
+  tasks:
+    - name: Update system packages
+      pacman:
+        update_cache: yes
+        upgrade: yes
+
+    - name: Install core packages
+      pacman:
+        name:
+          - python
+          - python-pip
+          - git
+          - openssh
+        state: present
+
+    - name: Create app directory structure
+      file:
+        path: "{{ item }}"
+        state: directory
+      loop:
+        - /app/logs
+        - /app/config
+        - /app/scripts
+
+    - name: Create placeholder config file
+      copy:
+        content: "environment=dev\n"
+        dest: /app/config/app.conf
+        force: no
